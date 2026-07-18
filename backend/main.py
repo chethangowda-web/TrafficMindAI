@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 load_dotenv()
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="TrafficMind AI", version="1.0.0")
 
@@ -13,6 +14,7 @@ app.add_middleware(
         "http://localhost:3000",
         "http://127.0.0.1:5173",
         "http://127.0.0.1:3000",
+        "https://trafficmindai-production.up.railway.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -82,6 +84,11 @@ async def insights_endpoint():
 async def geocode_reverse(req: ReverseGeocodeRequest):
     label = await reverse_geocode(req.lat, req.lng)
     return {"label": label, "lat": req.lat, "lng": req.lng}
+
+
+STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
+if os.path.isdir(STATIC_DIR):
+    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
 
 
 if __name__ == "__main__":
